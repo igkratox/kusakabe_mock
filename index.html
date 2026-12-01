@@ -315,6 +315,11 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
     </div>
   </div>
 
+  <div class="card" id="kmNameCard" style="margin-top:0;margin-bottom:14px">
+    <label style="margin-top:0">তোমার নাম (Certificate-এর জন্য)</label>
+    <input id="kmNameIn" placeholder="তোমার পুরো নাম লেখো (e.g. Nur Mohammad)">
+  </div>
+
   <div class="card" id="senseiMocksCard" style="border-color:var(--ac)">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <div>
@@ -1355,8 +1360,6 @@ html,body{touch-action:pan-x pan-y;overscroll-behavior:none}
 
 <script>(()=>{const p=new URLSearchParams(location.search).get('palette');if(p)document.documentElement.setAttribute('data-palette',p)})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const LISTEN_MONDAI=[{m:1,q:7,opts:4},{m:2,q:6,opts:4},{m:3,q:5,opts:3},{m:4,q:6,opts:3}];
@@ -2426,14 +2429,15 @@ function buildCertCardHtml(meSm,meta){
   const p12MinOk=meSm.p12MinOk||0;
   const p12Ok=isMin30?(meSm.p12>=30):(p12Score>=meSm.p12Min&&meSm.p12>=p12MinOk);
   const p12Hint=isMin30?`Min 30/${meSm.p12Q} সঠিক`:`Min ${p12MinOk} সঠিক & ${meSm.p12Min}`;
-  const meStatsHtml=!meSm.pass?'':(meta.onlyListen
-    ?(()=>{const lMinOk=lTotQ>=10?10:Math.ceil(lTotQ*0.42),lOk=meSm.s3>=meSm.lMinScore&&meSm.p3>=lMinOk;return `<div class="stat" style="margin-top:8px"><span>Listening (${meSm.p3}/${lTotQ} টি সঠিক · Min ${lMinOk} সঠিক & ${meSm.lMinScore})</span><b>${meSm.s3} / ${meSm.maxTot} <span style="color:${lOk?'var(--ok)':'var(--bad)'}">${lOk?'✓':'✕'}</span></b></div>`})()
+  const showScore=!!meSm.pass;
+  const meStatsHtml=(meta.onlyListen
+    ?(()=>{const lMinOk=lTotQ>=10?10:Math.ceil(lTotQ*0.42),lOk=meSm.s3>=meSm.lMinScore&&meSm.p3>=lMinOk;const rTxt=showScore?`${meSm.s3} / ${meSm.maxTot}`:`✓ ${meSm.p3} সঠিক · ✕ ${Math.max(0,lTotQ-meSm.p3)} ভুল`;return `<div class="stat" style="margin-top:8px"><span>Listening (${meSm.p3}/${lTotQ} টি সঠিক · Min ${lMinOk} সঠিক)</span><b>${rTxt} <span style="color:${lOk?'var(--ok)':'var(--bad)'}">${lOk?'✓':'✕'}</span></b></div>`})()
     :(meta.onePart
-      ?`<div class="stat" style="margin-top:8px"><span>Part 1 (${meSm.p1}/${meta.p1q} টি সঠিক · Min ${p12MinOk} সঠিক)</span><b>${meSm.s1} / ${meSm.p1Tot} <span style="color:${meSm.p1>=p12MinOk?'var(--ok)':'var(--bad)'}">${meSm.p1>=p12MinOk?'✓':'✕'}</span></b></div>
-        ${meta.hasListen?(()=>{const lMinOk=lTotQ>=10?10:Math.ceil(lTotQ*0.42),lOk=meSm.s3>=meSm.lMinScore&&meSm.p3>=lMinOk;return `<div class="stat"><span>Listening (${meSm.p3}/${lTotQ} টি সঠিক · Min ${lMinOk} সঠিক & ${meSm.lMinScore})</span><b>${meSm.s3} / ${meSm.lTot} <span style="color:${lOk?'var(--ok)':'var(--bad)'}">${lOk?'✓':'✕'}</span></b></div>`})():''}`
-      :`<div class="stat" style="margin-top:8px"><span>Part 1 &amp; 2 (${p12Hint})</span><b>${p12Score} / ${meSm.p1Tot+meSm.p2Tot} <span style="color:${p12Ok?'var(--ok)':'var(--bad)'}">${p12Ok?'✓':'✕'}</span></b></div>
+      ?`<div class="stat" style="margin-top:8px"><span>Part 1 (${meSm.p1}/${meta.p1q} টি সঠিক · Min ${p12MinOk} সঠিক)</span><b>${showScore?`${meSm.s1} / ${meSm.p1Tot}`:`✓ ${meSm.p1} সঠিক · ✕ ${Math.max(0,meta.p1q-meSm.p1)} ভুল`} <span style="color:${meSm.p1>=p12MinOk?'var(--ok)':'var(--bad)'}">${meSm.p1>=p12MinOk?'✓':'✕'}</span></b></div>
+        ${meta.hasListen?(()=>{const lMinOk=lTotQ>=10?10:Math.ceil(lTotQ*0.42),lOk=meSm.s3>=meSm.lMinScore&&meSm.p3>=lMinOk;const rTxt=showScore?`${meSm.s3} / ${meSm.lTot}`:`✓ ${meSm.p3} সঠিক · ✕ ${Math.max(0,lTotQ-meSm.p3)} ভুল`;return `<div class="stat"><span>Listening (${meSm.p3}/${lTotQ} টি সঠিক · Min ${lMinOk} সঠিক)</span><b>${rTxt} <span style="color:${lOk?'var(--ok)':'var(--bad)'}">${lOk?'✓':'✕'}</span></b></div>`})():''}`
+      :`<div class="stat" style="margin-top:8px"><span>Part 1 &amp; 2 (${p12Hint})</span><b>${showScore?`${p12Score} / ${meSm.p1Tot+meSm.p2Tot}`:`✓ ${meSm.p12} সঠিক · ✕ ${Math.max(0,meSm.p12Q-meSm.p12)} ভুল`} <span style="color:${p12Ok?'var(--ok)':'var(--bad)'}">${p12Ok?'✓':'✕'}</span></b></div>
         <div class="stat"><span>Total Correct (Part 1 + Part 2)</span><b>${meSm.p1}+${meSm.p2}=${meSm.p12} / ${meSm.p12Q}</b></div>
-        ${meta.hasListen?(()=>{const lMinOk=lTotQ>=10?10:Math.ceil(lTotQ*0.42),lOk=meSm.s3>=meSm.lMinScore&&meSm.p3>=lMinOk;return `<div class="stat"><span>Listening (${meSm.p3}/${lTotQ} টি সঠিক · Min ${lMinOk} সঠিক & ${meSm.lMinScore})</span><b>${meSm.s3} / ${meSm.lTot} <span style="color:${lOk?'var(--ok)':'var(--bad)'}">${lOk?'✓':'✕'}</span></b></div>`})():''}`));
+        ${meta.hasListen?(()=>{const lMinOk=lTotQ>=10?10:Math.ceil(lTotQ*0.42),lOk=meSm.s3>=meSm.lMinScore&&meSm.p3>=lMinOk;const rTxt=showScore?`${meSm.s3} / ${meSm.lTot}`:`✓ ${meSm.p3} সঠিক · ✕ ${Math.max(0,lTotQ-meSm.p3)} ভুল`;return `<div class="stat"><span>Listening (${meSm.p3}/${lTotQ} টি সঠিক · Min ${lMinOk} সঠিক)</span><b>${rTxt} <span style="color:${lOk?'var(--ok)':'var(--bad)'}">${lOk?'✓':'✕'}</span></b></div>`})():''}`));
   const circleCls=meSm.tierCls||(meSm.pass?'':'fail-c');
   const rankLine=meSm.rank?`${meSm.medal} Rank #${meSm.rank}`:(meSm.pass?'PASS':'FAIL');
   const congratsHtml=meSm.rank===1?`<div style="background:rgba(245,158,11,.16);border:1px solid #f59e0b;color:#b45309;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;margin-bottom:10px">🎉 Congratulations! You Ranked #1 (1st Place) 🥇🏆</div>`:'';
@@ -2449,11 +2453,12 @@ function buildCertCardHtml(meSm,meta){
         ?`<div style="font-size:13px;font-weight:700">${rankLine}</div>
           <div style="font-size:26px;font-weight:800;line-height:1.1;margin:2px 0">${meSm.finalTot}<span style="font-size:14px;font-weight:600;color:var(--mu)">/${meSm.maxTot}</span></div>
           <div style="font-size:12px;color:var(--mu)">${meSm.totOk}/${meSm.totQ} Qs</div>`
-        :`<div style="font-size:24px;font-weight:800;color:var(--bad)">FAIL</div>`}
+        :`<div style="font-size:32px;font-weight:900;color:var(--bad);line-height:1.1">FAIL</div>
+          <div style="font-size:12px;font-weight:700;color:var(--mu);margin-top:4px">✓ ${meSm.totOk} · ✕ ${Math.max(0,meSm.totQ-meSm.totOk)} (${meSm.totQ} Qs)</div>`}
     </div>
     <div style="margin-bottom:8px"><span class="pill ${meSm.pass?'live':'end'}" style="font-size:13px;padding:4px 12px">${esc(meSm.statusLabel)}</span></div>
-    ${meSm.pass?`<div style="text-align:left;border-top:1px solid var(--bd);padding-top:8px">${meStatsHtml}</div>
-    <div class="stat" style="margin-top:4px;border-top:1px solid var(--bd);padding-top:6px"><span>Total (${passFootLbl})</span><b>${meSm.finalTot} / ${meSm.maxTot}</b></div>`:''}
+    <div style="text-align:left;border-top:1px solid var(--bd);padding-top:8px">${meStatsHtml}</div>
+    <div class="stat" style="margin-top:4px;border-top:1px solid var(--bd);padding-top:6px"><span>Total (${meSm.pass?passFootLbl:`${meSm.totQ} Qs`})</span><b>${meSm.pass?`${meSm.finalTot} / ${meSm.maxTot}`:`✓ ${meSm.totOk} সঠিক · ✕ ${Math.max(0,meSm.totQ-meSm.totOk)} ভুল`}</b></div>
   </div>`;
 }
 function showReport(keepTime){
@@ -2779,10 +2784,21 @@ function saveReportImage(mode='sheet'){
         ctx.fillText(`Total Correct (P1+P2): ${sm.p1}+${sm.p2}=${sm.p12}/${sm.p12Q}`,W/2,circY+148);
       }
     }else{
-      ctx.fillStyle='#dc2626';ctx.font='bold 26px system-ui,sans-serif';
-      ctx.fillText('FAIL',W/2,circY+8);
-      ctx.font='bold 16px system-ui,sans-serif';
+      ctx.fillStyle='#dc2626';ctx.font='bold 34px system-ui,sans-serif';
+      ctx.fillText('FAIL',W/2,circY+6);
+      ctx.fillStyle='#6b7280';ctx.font='14px system-ui,sans-serif';
+      ctx.fillText(`✓ ${sm.totOk}  ·  ✕ ${Math.max(0,sm.totQ-sm.totOk)} (${sm.totQ} Qs)`,W/2,circY+34);
+      ctx.fillStyle='#dc2626';ctx.font='bold 15px system-ui,sans-serif';
       ctx.fillText(sm.statusLabel||'FAIL ✕',W/2,circY+98);
+      ctx.fillStyle='#6b7280';ctx.font='14px system-ui,sans-serif';
+      const lTotQ=certMeta.lTotQ||0;
+      const partLine=certMeta.onlyListen?`Listening: ${sm.p3}/${lTotQ} Correct`
+        :(certMeta.onePart?`Part 1: ${sm.p1}/${certMeta.p1q||0} Correct`+(certMeta.hasListen?`  ·  Listening: ${sm.p3}/${lTotQ} Correct`:'')
+        :`Part 1 & 2: ${sm.p12}/${sm.p12Q} Correct`+(certMeta.hasListen?`  ·  Listening: ${sm.p3}/${lTotQ} Correct`:''));
+      ctx.fillText(partLine,W/2,circY+124);
+      if(!certMeta.onlyListen&&!certMeta.onePart){
+        ctx.fillText(`Total Correct (P1+P2): ${sm.p1}+${sm.p2}=${sm.p12}/${sm.p12Q} · Wrong: ${Math.max(0,sm.totQ-sm.totOk)}`,W/2,circY+148);
+      }
     }
     ctx.textAlign='left';
   }
@@ -3225,22 +3241,12 @@ function checkHashReview(){
     openReview(-1);
   }catch(e){toast('Review link-টি সঠিক নয় বা ভেঙে গেছে।')}
 }
-const FB_CFG={
-  apiKey:"AIzaSyDsSEwicosnFD5zPwrPQJKsOU3SefSKEco",
-  authDomain:"mock-exam-live-5c966.firebaseapp.com",
-  databaseURL:"https://mock-exam-live-5c966-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId:"mock-exam-live-5c966",
-  storageBucket:"mock-exam-live-5c966.firebasestorage.app",
-  messagingSenderId:"306204740927",
-  appId:"1:306204740927:web:cca57c70f60af1a87d578a"
-};
 let fbDb=null,fbTimeOffset=0;
-function fbNow(){return Date.now()+fbTimeOffset}
+function fbNow(){return Date.now()}
 function db(){
   if(!fbDb){
-    if(!firebase.apps.length)firebase.initializeApp(FB_CFG);
-    fbDb=firebase.database();
-    try{fbDb.ref('.info/serverTimeOffset').on('value',s=>{fbTimeOffset=s.val()||0})}catch(e){}
+    const mkRef=()=>({on:()=>{},off:()=>{},orderByChild:()=>mkRef(),equalTo:()=>mkRef(),once:async()=>({val:()=>null}),set:async()=>{},update:async()=>{},push:async()=>({key:''}),remove:async()=>{}});
+    fbDb={ref:mkRef};
   }
   return fbDb;
 }
@@ -3274,6 +3280,14 @@ function enterNormalMode(){
   if($('setupGreetSub'))$('setupGreetSub').textContent='যেকোনো Sensei Provided Mock-এ click করে নাম লিখে পরীক্ষা শুরু করো (Marking: 30, 10)';
   const p=loadProfile();
   $('name').value=p.name||'';
+  if($('kmNameIn')){
+    $('kmNameIn').value=p.name||'';
+    $('kmNameIn').oninput=()=>{
+      const v=$('kmNameIn').value;
+      $('name').value=v;
+      try{const pr=loadProfile();pr.name=v.trim();saveProfile(pr)}catch(e){}
+    };
+  }
   renderHistory();
   checkActiveExam();
   initSenseiMocksSync();
@@ -6796,14 +6810,10 @@ function initSenseiMocksSync(){
   if(senseiMocksInited)return;
   senseiMocksInited=true;
   renderSenseiMocksStudent();
-  try{
-    const db=getFb();
-    db.ref('senseiMocks').on('value',snap=>{
-      senseiMocksMap=snap.val()||{};
-      renderSenseiMocksStudent();
-      renderSenseiMocksAdmin();
-    },()=>{renderSenseiMocksStudent()});
-  }catch(e){renderSenseiMocksStudent()}
+  fetch('data/mocks.json')
+    .then(r=>r.ok?r.json():{})
+    .then(d=>{senseiMocksMap=d||{};renderSenseiMocksStudent()})
+    .catch(()=>{renderSenseiMocksStudent()});
 }
 
 function renderSenseiMocksStudent(){
@@ -6852,15 +6862,17 @@ async function startSenseiMock(id,skipGuestPrompt){
   const m=getMergedSenseiMocks().find(x=>x.id===id);
   if(!m){toast('Mock pawa jayni');return}
   if(m.locked){toast('Ei Mock-ti Sensei Lock kore rekhechen!');return}
-  if(!curStudent&&!skipGuestPrompt){
+  const topName=($('kmNameIn')?.value||$('name')?.value||'').trim();
+  if(!topName&&!skipGuestPrompt){
     pendingGuestMockId=id;
-    $('guestNameIn').value=$('name').value.trim()||'';
+    $('guestNameIn').value='';
     $('guestNameErr').textContent='';
     $('guestNameModal').classList.remove('hide');
     $('guestNameIn').focus();
     return;
   }
-  const name=$('name').value.trim()||(curStudent&&curStudent.name)||'Student';
+  if(topName)$('name').value=topName;
+  const name=$('name').value.trim()||'Student';
   let senseiPdfPages=null,maxPage=0;
   if(m.hasPdf&&!m.driveId){
     toast('Question PDF load hocche…');
@@ -6868,8 +6880,9 @@ async function startSenseiMock(id,skipGuestPrompt){
       const cacheKey='sm_'+id+'_'+(m.updatedAt||m.createdAt||0);
       senseiPdfPages=await idbPdfGet(cacheKey);
       if(!senseiPdfPages){
-        const snap=await getFb().ref('senseiMockPdfs/'+id).once('value');
-        senseiPdfPages=snap.val()||{};
+        const res=await fetch('data/pdfs/'+encodeURIComponent(id)+'.json');
+        if(!res.ok)throw new Error('HTTP '+res.status);
+        senseiPdfPages=(await res.json())||{};
         if(Object.keys(senseiPdfPages).length)idbPdfSet(cacheKey,senseiPdfPages);
       }
       const nums=Object.keys(senseiPdfPages).map(Number).filter(n=>n>0);
